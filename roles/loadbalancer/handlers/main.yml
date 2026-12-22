@@ -1,0 +1,10 @@
+---
+- name: Validate load balancer configuration
+  ansible.builtin.command: nginx -t
+  changed_when: false
+  notify: Reload load balancer
+
+- name: Reload load balancer
+  ansible.builtin.service:
+    name: nginx
+    state: reloaded

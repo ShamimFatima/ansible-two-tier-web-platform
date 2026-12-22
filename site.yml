@@ -1,0 +1,33 @@
+---
+- name: Configure common baseline
+  hosts: all
+  become: true
+  roles:
+    - common
+  tags:
+    - common
+
+- name: Configure Redis cache
+  hosts: db
+  become: true
+  roles:
+    - redis
+  tags:
+    - redis
+
+- name: Configure web tier with rolling deployment
+  hosts: web
+  become: true
+  serial: 1
+  roles:
+    - webserver
+  tags:
+    - web
+
+- name: Configure Nginx load balancer
+  hosts: lb
+  become: true
+  roles:
+    - loadbalancer
+  tags:
+    - loadbalancer

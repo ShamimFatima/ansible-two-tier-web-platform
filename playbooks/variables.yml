@@ -1,0 +1,40 @@
+---
+- name: Demonstrate Ansible variables and facts
+  hosts: all
+  gather_facts: true
+
+  tasks:
+    - name: Display variable precedence
+      ansible.builtin.debug:
+        msg:
+          - "Environment: {{ env_name }}"
+          - "Effective banner color: {{ app_banner_color }}"
+          - "Inventory hostname: {{ inventory_hostname }}"
+
+    - name: Display database host information
+      ansible.builtin.debug:
+        msg: "Database host: {{ groups['db'][0] }}"
+
+    - name: Check MOTD file
+      ansible.builtin.stat:
+        path: /etc/motd
+      register: motd_status
+
+    - name: Display MOTD status
+      ansible.builtin.debug:
+        msg: "MOTD exists: {{ motd_status.stat.exists }}"
+
+    - name: Display operating system facts
+      ansible.builtin.debug:
+        msg:
+          - "OS: {{ ansible_distribution }}"
+          - "Version: {{ ansible_distribution_version }}"
+          - "CPU cores: {{ ansible_processor_vcpus }}"
+
+    - name: Verify Ubuntu operating system
+      ansible.builtin.assert:
+        that:
+          - ansible_distribution == "Ubuntu"
+          - ansible_distribution_version is version("24.04", ">=")
+        success_msg: "Ubuntu version verified."
+        fail_msg: "Unexpected operating system version."

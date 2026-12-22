@@ -1,0 +1,49 @@
+---
+- name: Verify Redis authentication locally
+  hosts: db
+  become: true
+  gather_facts: false
+  tasks:
+    - name: Test Redis authentication
+      ansible.builtin.command:
+        argv:
+          - redis-cli
+          - -a
+          - "{{ redis_password }}"
+          - ping
+      register: redis_local
+      changed_when: false
+      no_log: true
+
+    - name: Confirm local Redis authentication
+      ansible.builtin.assert:
+        that:
+          - "'PONG' in redis_local.stdout"
+        success_msg: "Redis authentication successful."
+      no_log: true
+
+- name: Verify Redis connectivity from web nodes
+  hosts: web
+  gather_facts: false
+  tasks:
+    - name: Test remote Redis authentication
+      ansible.builtin.command:
+        argv:
+          - redis-cli
+          - -h
+          - "{{ redis_host }}"
+          - -p
+          - "{{ redis_port | string }}"
+          - -a
+          - "{{ redis_password }}"
+          - ping
+      register: redis_remote
+      changed_when: false
+      no_log: true
+
+    - name: Confirm remote Redis authentication
+      ansible.builtin.assert:
+        that:
+          - "'PONG' in redis_remote.stdout"
+        success_msg: "Web-to-Redis connectivity successful."
+      no_log: true

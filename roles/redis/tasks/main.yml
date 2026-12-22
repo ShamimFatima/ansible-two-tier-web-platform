@@ -1,0 +1,54 @@
+---
+- name: Install Redis server
+  ansible.builtin.apt:
+    name: redis-server
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Configure Redis bind address
+  ansible.builtin.lineinfile:
+    path: "{{ redis_conf }}"
+    regexp: '^bind '
+    line: "bind {{ redis_bind }}"
+  notify: Restart Redis
+
+- name: Configure Redis port
+  ansible.builtin.lineinfile:
+    path: "{{ redis_conf }}"
+    regexp: '^port '
+    line: "port {{ redis_port }}"
+  notify: Restart Redis
+
+- name: Configure Redis authentication
+  ansible.builtin.lineinfile:
+    path: "{{ redis_conf }}"
+    regexp: '^requirepass\s+'
+    line: "requirepass {{ redis_password }}"
+  no_log: true
+  notify: Restart Redis
+
+- name: Check Redis availability
+  ansible.builtin.command:
+    argv:
+      - redis-cli
+      - -a
+      - "{{ redis_password }}"
+      - ping
+  register: redis_health
+  changed_when: false
+  failed_when: false
+  no_log: true
+
+- name: Start Redis if unavailable
+  ansible.builtin.service:
+    name: "{{ redis_service }}"
+    state: started
+    enabled: true
+  when: redis_health.rc != 0
+
+- name: Verify Redis port
+  ansible.builtin.wait_for:
+    port: "{{ redis_port }}"
+    host: 127.0.0.1
+    timeout: 20

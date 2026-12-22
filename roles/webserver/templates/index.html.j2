@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>{{ inventory_hostname }} - Ansible Lab</title>
+<style>
+body {
+  background: {{ app_banner_color }};
+  font-family: Arial, sans-serif;
+  text-align: center;
+  padding: 60px;
+}
+</style>
+</head>
+<body>
+<h1>Ansible Two-Tier Web Platform</h1>
+<h2>Server: {{ inventory_hostname }}</h2>
+<p>Environment: {{ env_name }}</p>
+<p>Operating System: {{ ansible_distribution }} {{ ansible_distribution_version }}</p>
+<p>Application Release: {{ app_release | default('1.0.0') }}</p>
+</body>
+</html>

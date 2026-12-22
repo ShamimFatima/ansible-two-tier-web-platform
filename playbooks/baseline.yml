@@ -1,0 +1,52 @@
+---
+- name: Configure baseline on all managed nodes
+  hosts: all
+  become: true
+  gather_facts: true
+
+  tasks:
+    - name: Install baseline packages
+      ansible.builtin.apt:
+        name:
+          - curl
+          - htop
+          - tree
+          - less
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: Create devops group
+      ansible.builtin.group:
+        name: devops
+        state: present
+
+    - name: Create administrative users
+      ansible.builtin.user:
+        name: "{{ item }}"
+        groups: devops
+        append: true
+        shell: /bin/bash
+        create_home: true
+        state: present
+      loop:
+        - alice
+        - bob
+
+    - name: Configure restricted passwordless service commands
+      ansible.builtin.copy:
+        dest: /etc/sudoers.d/devops
+        content: |
+          %devops ALL=(root) NOPASSWD: /usr/sbin/service nginx *, /usr/sbin/service redis-server *
+        owner: root
+        group: root
+        mode: '0440'
+        validate: 'visudo -cf %s'
+
+    - name: Configure system MOTD
+      ansible.builtin.template:
+        src: templates/motd.j2
+        dest: /etc/motd
+        owner: root
+        group: root
+        mode: '0644'

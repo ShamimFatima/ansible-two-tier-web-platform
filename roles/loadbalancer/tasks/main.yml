@@ -1,0 +1,35 @@
+---
+- name: Install Nginx load balancer
+  ansible.builtin.apt:
+    name: nginx
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Deploy load balancer configuration
+  ansible.builtin.template:
+    src: lb.conf.j2
+    dest: /etc/nginx/sites-available/lb.conf
+    owner: root
+    group: root
+    mode: '0644'
+  notify: Validate load balancer configuration
+
+- name: Enable load balancer site
+  ansible.builtin.file:
+    src: /etc/nginx/sites-available/lb.conf
+    dest: /etc/nginx/sites-enabled/lb.conf
+    state: link
+  notify: Validate load balancer configuration
+
+- name: Remove default Nginx site
+  ansible.builtin.file:
+    path: /etc/nginx/sites-enabled/default
+    state: absent
+  notify: Validate load balancer configuration
+
+- name: Ensure load balancer is running
+  ansible.builtin.service:
+    name: nginx
+    state: started
+    enabled: true
